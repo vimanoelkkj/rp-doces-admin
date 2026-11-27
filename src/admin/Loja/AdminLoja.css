@@ -216,6 +216,112 @@
   color: #ffffff;
 }
 
+/* ── Seasonal switch (Modo Natal) ── */
+.loj-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.loj-switch-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.loj-switch-title {
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  color: #2b1d1a;
+}
+
+.loj-switch-desc {
+  font-family: "Manrope", sans-serif;
+  font-weight: 400;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #63524e;
+  margin: 0;
+}
+
+.loj-switch-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.loj-switch-status {
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  color: #63524e;
+  min-width: 68px;
+  text-align: right;
+}
+
+.loj-switch {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid #eadfd3;
+  background: #faf6f0;
+  padding: 2px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.loj-switch:hover:not(:disabled) {
+  border-color: #634738;
+}
+
+.loj-switch:focus-visible {
+  outline: 2px solid #d38b80;
+  outline-offset: 2px;
+}
+
+.loj-switch:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.loj-switch-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #8c7a76;
+  transform: translateX(0);
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.loj-switch--on {
+  background: #634738;
+  border-color: #634738;
+}
+
+.loj-switch--on .loj-switch-thumb {
+  background: #ffffff;
+  transform: translateX(20px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loj-switch,
+  .loj-switch-thumb {
+    transition: none;
+  }
+}
+
 /* ── Preview card ── */
 .loj-preview-card {
   border: 1px solid #eadfd3;
@@ -719,6 +825,16 @@
   .loj-hours-row,
   .loj-images-row {
     grid-template-columns: 1fr;
+  }
+
+  .loj-switch-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .loj-switch-status {
+    text-align: left;
+    min-width: auto;
   }
 
   .loj-diag-action {

@@ -6,6 +6,7 @@ import LojaPreviewPanel from "./LojaPreviewPanel";
 import PixDiagnosticoPanel from "./PixDiagnosticoPanel";
 import PushTestePanel from "./PushTestePanel";
 import { fetchStoreConfig, saveStoreConfig, type StoreConfig } from "../../api/storeConfig";
+import { notifyStoreConfigUpdated } from "../../context/StoreConfigContext";
 
 /* ── Types ── */
 interface DayToggle {
@@ -42,6 +43,9 @@ export default function AdminLoja() {
   const [whatsapp, setWhatsapp] = useState("(33) 99128-5907");
   const [defaultMessage, setDefaultMessage] = useState("Olá! Gostaria de fazer um pedido de bolo.");
 
+  /* Aparência sazonal */
+  const [christmasMode, setChristmasMode] = useState(false);
+
   /* Configuração pública persistida */
   const [configLoading, setConfigLoading] = useState(true);
   const [configSaving, setConfigSaving] = useState(false);
@@ -58,6 +62,7 @@ export default function AdminLoja() {
     setDeliveryStatus(config.deliveryStatus);
     setWhatsapp(config.whatsapp);
     setDefaultMessage(config.defaultMessage);
+    setChristmasMode(Boolean(config.christmasMode));
   }, []);
 
   useEffect(() => {
@@ -101,9 +106,11 @@ export default function AdminLoja() {
         mapsLink,
         deliveryStatus,
         whatsapp,
-        defaultMessage
+        defaultMessage,
+        christmasMode
       });
       aplicarConfiguracao(config);
+      notifyStoreConfigUpdated(config);
       setConfigSaved(true);
       window.setTimeout(() => setConfigSaved(false), 3000);
     } catch (err) {
@@ -239,6 +246,39 @@ export default function AdminLoja() {
               >
                 Indisponíveis
               </button>
+            </div>
+          </section>
+
+          {/* Aparência sazonal */}
+          <section className="loj-panel">
+            <h2 className="loj-panel-title">Aparência sazonal</h2>
+            <div className="loj-switch-row">
+              <div className="loj-switch-copy">
+                <span id="loj-christmas-label" className="loj-switch-title">
+                  Modo Natal
+                </span>
+                <p id="loj-christmas-desc" className="loj-switch-desc">
+                  Ativa decoração natalina suave na página inicial e no cardápio (neve, luzes no
+                  cabeçalho, gorro no logotipo e estrelas douradas).
+                </p>
+              </div>
+              <div className="loj-switch-control">
+                <span className="loj-switch-status" aria-hidden="true">
+                  {christmasMode ? "Ativo" : "Desativado"}
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={christmasMode}
+                  aria-labelledby="loj-christmas-label"
+                  aria-describedby="loj-christmas-desc"
+                  className={`loj-switch ${christmasMode ? "loj-switch--on" : ""}`}
+                  disabled={configLoading || configSaving}
+                  onClick={() => setChristmasMode(prev => !prev)}
+                >
+                  <span className="loj-switch-thumb" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </section>
         </div>

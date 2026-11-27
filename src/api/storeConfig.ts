@@ -17,6 +17,7 @@ export interface StoreConfig {
   deliveryStatus: StoreDeliveryStatus;
   whatsapp: string;
   defaultMessage: string;
+  christmasMode: boolean;
 }
 
 export const DEFAULT_STORE_CONFIG: StoreConfig = {
@@ -36,7 +37,8 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   mapsLink: "https://maps.google.com/?q=Temponi+Concept",
   deliveryStatus: "unavailable",
   whatsapp: "(33) 99128-5907",
-  defaultMessage: "Olá! Gostaria de fazer um pedido de bolo."
+  defaultMessage: "Olá! Gostaria de fazer um pedido de bolo.",
+  christmasMode: false
 };
 
 export function formatStoreSchedule(
@@ -72,6 +74,18 @@ export function storeWhatsappHref(whatsapp: string, defaultMessage = ""): string
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
 
+export function normalizeStoreConfig(raw: unknown): StoreConfig {
+  if (!raw || typeof raw !== "object") {
+    return DEFAULT_STORE_CONFIG;
+  }
+  const candidate = raw as Partial<StoreConfig>;
+  return {
+    ...DEFAULT_STORE_CONFIG,
+    ...candidate,
+    christmasMode: Boolean(candidate.christmasMode)
+  };
+}
+
 export async function fetchStoreConfig(): Promise<StoreConfig> {
   const response = await fetch("/api/config", { cache: "no-store" });
   const body = await response.json().catch(() => ({}));
@@ -81,7 +95,7 @@ export async function fetchStoreConfig(): Promise<StoreConfig> {
   if (!body || typeof body.config !== "object" || body.config === null) {
     return DEFAULT_STORE_CONFIG;
   }
-  return body.config as StoreConfig;
+  return normalizeStoreConfig(body.config);
 }
 
 export async function saveStoreConfig(config: StoreConfig): Promise<StoreConfig> {
@@ -94,5 +108,5 @@ export async function saveStoreConfig(config: StoreConfig): Promise<StoreConfig>
   if (!response.ok) {
     throw new Error(body.error ?? "Não foi possível salvar as configurações da loja");
   }
-  return body.config as StoreConfig;
+  return normalizeStoreConfig(body.config);
 }

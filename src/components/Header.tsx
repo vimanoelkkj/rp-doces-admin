@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useStoreTheme } from "../context/StoreThemeContext";
+import { useStoreConfig } from "../hooks/useStoreConfig";
 import { useOptionalAdminAuth } from "../admin/auth/AdminAuthContext";
 import { useOptionalNotificacoes } from "../admin/notificacoes/NotificacoesContext";
 import {
@@ -17,6 +18,8 @@ import { useDrawerDrag } from "./useDrawerDrag";
 import { useHomeHashNavigate } from "./useHomeHashScroll";
 import HomeHashLink from "./HomeHashLink";
 import MobileMenuDrawer from "./MobileMenuDrawer";
+import ChristmasHeaderDecor from "./christmas/ChristmasHeaderDecor";
+import ChristmasLogoHat from "./christmas/ChristmasLogoHat";
 import "./Header.css";
 
 export interface HeaderProps {
@@ -38,6 +41,11 @@ export default function Header({ variant }: HeaderProps) {
 
   const isAdmin =
     variant !== undefined ? variant === "admin" : location.pathname.startsWith("/admin");
+
+  const storeConfig = useStoreConfig();
+  const isChristmasRoute =
+    !isAdmin && (location.pathname === "/" || location.pathname === "/cardapio");
+  const christmasActive = Boolean(storeConfig.christmasMode) && isChristmasRoute;
 
   const adminUser = adminAuth?.user ?? null;
   const adminLogout = adminAuth?.logout;
@@ -152,9 +160,11 @@ export default function Header({ variant }: HeaderProps) {
 
   return (
     <>
-      <header className={`header ${isAdmin ? "header--admin" : ""}`}>
+      <header
+        className={`header ${isAdmin ? "header--admin" : ""} ${christmasActive ? "header--christmas" : ""}`.trim()}
+      >
         <Link to={isAdmin ? "/admin" : "/"} className="logo">
-          <div className="logo-circle">
+          <div className={`logo-circle ${christmasActive ? "logo-circle--christmas" : ""}`.trim()}>
             <svg
               className="header-cake"
               width="20"
@@ -173,6 +183,7 @@ export default function Header({ variant }: HeaderProps) {
               <circle className="flame flame-2" cx="10" cy="3.334" r="1.2" fill="#d38b80" />
               <circle className="flame flame-3" cx="14.167" cy="3.334" r="1.2" fill="#d38b80" />
             </svg>
+            {christmasActive && <ChristmasLogoHat />}
           </div>
           <span className="logo-text">R&amp;P Doces</span>
           {isAdmin && <span className="header-admin-badge">Admin</span>}
@@ -312,6 +323,7 @@ export default function Header({ variant }: HeaderProps) {
             </button>
           )}
         </div>
+        {christmasActive && <ChristmasHeaderDecor />}
       </header>
 
       {!isAdmin &&

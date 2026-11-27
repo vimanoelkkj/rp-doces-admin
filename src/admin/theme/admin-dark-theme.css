@@ -898,6 +898,30 @@ html[data-admin-theme="dark"] .loj-image-thumb {
 html[data-admin-theme="dark"] .loj-image-label {
   color: #faf6f0;
 }
+html[data-admin-theme="dark"] .loj-switch-title {
+  color: #faf6f0;
+}
+html[data-admin-theme="dark"] .loj-switch-desc,
+html[data-admin-theme="dark"] .loj-switch-status {
+  color: #a89b92;
+}
+html[data-admin-theme="dark"] .loj-switch {
+  background: #1a1412;
+  border-color: #3d3230;
+}
+html[data-admin-theme="dark"] .loj-switch:hover:not(:disabled) {
+  border-color: #d38b80;
+}
+html[data-admin-theme="dark"] .loj-switch-thumb {
+  background: #a89b92;
+}
+html[data-admin-theme="dark"] .loj-switch--on {
+  background: #d38b80;
+  border-color: #d38b80;
+}
+html[data-admin-theme="dark"] .loj-switch--on .loj-switch-thumb {
+  background: #ffffff;
+}
 html[data-admin-theme="dark"] .loj-image-empty {
   color: #a89b92;
 }

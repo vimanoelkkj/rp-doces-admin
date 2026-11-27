@@ -1,0 +1,340 @@
+/* ═══════════════════════════════════════════
+   Christmas Mode — R&P Doces
+   Camada puramente decorativa (pointer-events: none),
+   harmonizada para tema claro e escuro.
+   ═══════════════════════════════════════════ */
+
+:root {
+  --christmas-snow-cap: #fffdf9;
+  --christmas-snow-cap-highlight: rgba(255, 255, 255, 0.92);
+  --christmas-snow-cap-rim: rgba(186, 164, 146, 0.38);
+  --christmas-snow-shadow: drop-shadow(0 2px 3px rgba(99, 71, 56, 0.12));
+  --christmas-wire: rgba(112, 84, 68, 0.58);
+  --christmas-star-color: #c5952c;
+  --christmas-star-glow: drop-shadow(0 0 4px rgba(212, 168, 72, 0.45));
+  --christmas-bulb-gold: #e6b84d;
+  --christmas-bulb-red: #c4514b;
+  --christmas-bulb-green: #588763;
+  --christmas-bulb-pearl: #fff1d4;
+}
+
+html[data-theme="dark"] {
+  --christmas-snow-cap: #f4ece3;
+  --christmas-snow-cap-highlight: rgba(255, 252, 248, 0.65);
+  --christmas-snow-cap-rim: rgba(255, 248, 240, 0.25);
+  --christmas-snow-shadow: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.42));
+  --christmas-wire: rgba(191, 174, 163, 0.42);
+  --christmas-star-color: #f4d88c;
+  --christmas-star-glow: drop-shadow(0 0 6px rgba(244, 216, 140, 0.6));
+  --christmas-bulb-gold: #f4cf74;
+  --christmas-bulb-red: #d96b64;
+  --christmas-bulb-green: #72a57e;
+  --christmas-bulb-pearl: #fff5e3;
+}
+
+/* ── Overlay de Neve e Estrelas (z-index 5: acima da onda z-4, abaixo do back-to-top z-90 e header z-100) ── */
+.christmas-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+.christmas-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* ── Pequenas estrelas douradas ── */
+.christmas-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.christmas-star {
+  position: absolute;
+  color: var(--christmas-star-color);
+  filter: var(--christmas-star-glow);
+  opacity: 0.45;
+  transform-origin: center;
+  animation: christmasStarTwinkle var(--star-duration, 4.2s) ease-in-out var(--star-delay, 0s)
+    infinite;
+  will-change: opacity, transform;
+}
+
+.christmas-star svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes christmasStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scale(1.12) rotate(12deg);
+  }
+}
+
+/* ── Gorro de Papai Noel sobre o logotipo ── */
+.logo-circle--christmas {
+  position: relative;
+  overflow: visible;
+}
+
+.logo-circle .christmas-logo-hat {
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  width: 29px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 2;
+  transform-origin: 45% 80%;
+  transform: rotate(14deg);
+  filter: drop-shadow(0 1px 2px rgba(43, 29, 26, 0.22));
+  animation: christmasHatSway 4.8s ease-in-out infinite;
+}
+
+@keyframes christmasHatSway {
+  0%,
+  100% {
+    transform: rotate(13deg);
+  }
+  50% {
+    transform: rotate(17deg);
+  }
+}
+
+/* ── Cabeçalho: Acúmulo de neve + Cordão de luzes ── */
+.header--christmas {
+  overflow: visible;
+}
+
+.header--christmas .logo,
+.header--christmas .main-nav,
+.header--christmas .header-actions {
+  position: relative;
+  z-index: 1;
+}
+
+.christmas-header-decor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 3px);
+  height: 32px;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+
+.christmas-snow-ledge {
+  position: relative;
+  width: 100%;
+  height: 20px;
+  display: block;
+  filter: var(--christmas-snow-shadow);
+}
+
+.christmas-snow-ledge__fill {
+  fill: var(--christmas-snow-cap);
+}
+
+.christmas-snow-ledge__highlight {
+  fill: var(--christmas-snow-cap-highlight);
+}
+
+.christmas-snow-ledge__rim {
+  stroke: var(--christmas-snow-cap-rim);
+  stroke-width: 1.1;
+  fill: none;
+}
+
+.christmas-lights-track {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  height: 20px;
+  display: flex;
+  align-items: flex-start;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.christmas-light-seg {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 20px;
+}
+
+.christmas-light-wire {
+  width: 100%;
+  height: 16px;
+  display: block;
+  overflow: visible;
+}
+
+.christmas-light-wire path {
+  stroke: var(--christmas-wire);
+  stroke-width: 1.25;
+  fill: none;
+}
+
+.christmas-bulb {
+  position: absolute;
+  width: 6px;
+  height: 8px;
+  border-radius: 50% 50% 54% 54% / 42% 42% 58% 58%;
+  transform: translateX(-50%);
+  animation: christmasBulbGlow var(--bulb-duration, 3.8s) ease-in-out var(--bulb-delay, 0s)
+    infinite;
+  will-change: opacity, transform;
+}
+
+.christmas-bulb::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 3px;
+  height: 2px;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background: var(--christmas-wire);
+}
+
+.christmas-bulb--1 {
+  left: 18%;
+  top: 5px;
+}
+
+.christmas-bulb--2 {
+  left: 50%;
+  top: 9px;
+}
+
+.christmas-bulb--3 {
+  left: 82%;
+  top: 5px;
+}
+
+.christmas-bulb--gold {
+  background: var(--christmas-bulb-gold);
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--christmas-bulb-gold) 65%, transparent);
+}
+
+.christmas-bulb--red {
+  background: var(--christmas-bulb-red);
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--christmas-bulb-red) 55%, transparent);
+}
+
+.christmas-bulb--green {
+  background: var(--christmas-bulb-green);
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--christmas-bulb-green) 55%, transparent);
+}
+
+.christmas-bulb--pearl {
+  background: var(--christmas-bulb-pearl);
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--christmas-bulb-pearl) 70%, transparent);
+}
+
+@keyframes christmasBulbGlow {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: translateX(-50%) scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+
+/* ── Suspensão quando página oculta ── */
+[data-christmas-paused="true"] .christmas-star,
+[data-christmas-paused="true"] .christmas-bulb,
+[data-christmas-paused="true"] .christmas-logo-hat {
+  animation-play-state: paused;
+}
+
+/* ── Mobile: densidade e escala reduzidas ── */
+@media (max-width: 768px) {
+  .christmas-star--desktop-only,
+  .christmas-light-seg--desktop-only {
+    display: none;
+  }
+
+  .logo-circle .christmas-logo-hat {
+    top: -5px;
+    right: -4px;
+    width: 23px;
+    height: 19px;
+  }
+
+  .christmas-header-decor {
+    top: calc(100% - 2px);
+    height: 25px;
+  }
+
+  .christmas-snow-ledge {
+    height: 15px;
+  }
+
+  .christmas-lights-track {
+    top: 5px;
+    height: 16px;
+  }
+
+  .christmas-light-seg {
+    height: 16px;
+  }
+
+  .christmas-light-wire {
+    height: 13px;
+  }
+
+  .christmas-bulb {
+    width: 5px;
+    height: 7px;
+  }
+
+  .christmas-bulb--1,
+  .christmas-bulb--3 {
+    top: 4px;
+  }
+
+  .christmas-bulb--2 {
+    top: 7px;
+  }
+}
+
+/* ── prefers-reduced-motion: sem animações contínuas ── */
+@media (prefers-reduced-motion: reduce) {
+  .christmas-star,
+  .christmas-bulb,
+  .logo-circle .christmas-logo-hat {
+    animation: none;
+  }
+
+  .christmas-star {
+    opacity: 0.62;
+  }
+
+  .christmas-bulb {
+    opacity: 0.9;
+  }
+}

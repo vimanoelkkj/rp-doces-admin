@@ -7,16 +7,19 @@ interface StorefrontFrameProps {
   children: ReactNode;
   className?: string;
   headerVariant?: "storefront" | "admin";
+  decor?: ReactNode;
 }
 
 export default function StorefrontFrame({
   children,
   className = "",
-  headerVariant = "storefront"
+  headerVariant = "storefront",
+  decor
 }: StorefrontFrameProps) {
   return (
     <div className={`storefront-frame ${className}`.trim()}>
       <StorefrontWave />
+      {decor}
 
       <Header variant={headerVariant} />
       <div className="storefront-frame__scroll">{children}</div>

@@ -13,6 +13,7 @@ import ProcessSection from "../components/ProcessSection";
 import TrustCards from "../components/TrustCards";
 import UltimoPedidoLink from "../components/UltimoPedidoLink";
 import { useHomeHashScroll } from "../components/useHomeHashScroll";
+import ChristmasOverlay from "../components/christmas/ChristmasOverlay";
 import "./Homepage.css";
 
 export default function Homepage() {
@@ -71,6 +72,7 @@ export default function Homepage() {
     <div className="homepage">
       {/* ===== WAVE DECORATION ===== */}
       <HomeWave />
+      {storeConfig.christmasMode && <ChristmasOverlay />}
       <Header variant="storefront" />
 
       <main className="homepage-content" ref={scrollContainerRef}>

@@ -5,6 +5,7 @@ import RouteLoadingFallback from "./components/RouteLoadingFallback";
 import { CartProvider } from "./context/CartContext";
 import "./admin/theme/admin-dark-theme.css";
 import { StoreThemeProvider } from "./context/StoreThemeContext";
+import { StoreConfigProvider } from "./context/StoreConfigContext";
 
 // Storefront routes (lazy)
 const Homepage = lazy(() => import("./pages/Homepage"));
@@ -151,10 +152,12 @@ export default function App() {
     <BrowserRouter>
       <PageSeoController />
       <StoreThemeProvider>
-        <CartProvider>
-          <StorefrontRoutes />
-          <AdminRoutes />
-        </CartProvider>
+        <StoreConfigProvider>
+          <CartProvider>
+            <StorefrontRoutes />
+            <AdminRoutes />
+          </CartProvider>
+        </StoreConfigProvider>
       </StoreThemeProvider>
     </BrowserRouter>
   );

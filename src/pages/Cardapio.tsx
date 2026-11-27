@@ -6,10 +6,12 @@ import ProductCardSkeleton from "../components/ProductCardSkeleton";
 import { useSkeletonVisibility } from "../hooks/useSkeletonVisibility";
 import CartWidget from "../components/CartWidget";
 import { useCatalogProducts } from "../hooks/useCatalogProducts";
+import { useStoreConfig } from "../hooks/useStoreConfig";
 import { useCart } from "../context/CartContext";
 import { useScrollReveal } from "../hooks/useScrollReveal";
 import { catalogCategories } from "./catalogCategories";
 import StorefrontFrame from "../components/StorefrontFrame";
+import ChristmasOverlay from "../components/christmas/ChristmasOverlay";
 import "./Cardapio.css";
 
 // `null` = "Todos", opção sintética da interface (nunca uma categoria
@@ -19,6 +21,7 @@ type CategoryFilter = string | null;
 
 export default function Cardapio() {
   const { products, loading, error } = useCatalogProducts();
+  const storeConfig = useStoreConfig();
   // Skeleton só em carregamento lento, e nunca num piscar (ver o hook).
   // Enquanto visível, segura os cards reais para a troca acontecer de uma vez.
   const mostrarSkeleton = useSkeletonVisibility(loading);
@@ -132,7 +135,10 @@ export default function Cardapio() {
 
   return (
     <>
-      <StorefrontFrame className="cardapio-page">
+      <StorefrontFrame
+        className="cardapio-page"
+        decor={storeConfig.christmasMode ? <ChristmasOverlay /> : undefined}
+      >
         <main className="cardapio-content">
           <div className="section-heading scroll-reveal" ref={headingRef}>
             <div className="heading-text">

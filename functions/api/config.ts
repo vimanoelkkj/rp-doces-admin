@@ -19,6 +19,7 @@ interface ConfigInput {
   deliveryStatus?: DeliveryStatus;
   whatsapp?: string;
   defaultMessage?: string;
+  christmasMode?: boolean;
 }
 
 interface ValidConfig {
@@ -31,6 +32,7 @@ interface ValidConfig {
   deliveryStatus: DeliveryStatus;
   whatsapp: string;
   defaultMessage?: string;
+  christmasMode?: boolean;
 }
 
 const DAY_LABELS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"] as const;
@@ -55,7 +57,8 @@ const DEFAULTS = {
   mapsLink: "https://maps.google.com/?q=Temponi+Concept",
   deliveryStatus: "unavailable" as DeliveryStatus,
   whatsapp: "(33) 99128-5907",
-  defaultMessage: "Olá! Gostaria de fazer um pedido de bolo."
+  defaultMessage: "Olá! Gostaria de fazer um pedido de bolo.",
+  christmasMode: false
 };
 
 function deliveryFromDb(value: string | undefined): DeliveryStatus {
@@ -104,7 +107,8 @@ async function readConfig(db: D1Database) {
     mapsLink: values.maps_link ?? DEFAULTS.mapsLink,
     deliveryStatus: deliveryFromDb(values.entregas_status),
     whatsapp: whatsappFromDb(values.whatsapp),
-    defaultMessage: values.mensagem_whatsapp ?? DEFAULTS.defaultMessage
+    defaultMessage: values.mensagem_whatsapp ?? DEFAULTS.defaultMessage,
+    christmasMode: values.modo_natal === "1"
   };
 }
 
@@ -150,6 +154,9 @@ function validate(body: ConfigInput) {
   }
   if ((body.defaultMessage ?? "").length > 500) {
     return "Mensagem padrão muito longa";
+  }
+  if (body.christmasMode !== undefined && typeof body.christmasMode !== "boolean") {
+    return "Modo Natal inválido";
   }
   return null;
 }
@@ -209,7 +216,7 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
       .map(day => day.label)
       .join(", ")}: ${body.openTime} às ${body.closeTime}`;
 
-    await env.DB.batch([
+    const statements = [
       ...DAY_KEYS.map((key, index) => upsertConfig(env.DB, key, days[index].active ? "1" : "0")),
       upsertConfig(env.DB, "horario_abre", body.openTime),
       upsertConfig(env.DB, "horario_fecha", body.closeTime),
@@ -220,7 +227,13 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
       upsertConfig(env.DB, "entregas_status", deliveryToDb(body.deliveryStatus)),
       upsertConfig(env.DB, "whatsapp", `55${whatsappLocal}`),
       upsertConfig(env.DB, "mensagem_whatsapp", body.defaultMessage?.trim() ?? "")
-    ]);
+    ];
+
+    if (body.christmasMode !== undefined) {
+      statements.push(upsertConfig(env.DB, "modo_natal", body.christmasMode ? "1" : "0"));
+    }
+
+    await env.DB.batch(statements);
 
     return Response.json({ config: await readConfig(env.DB) });
   } catch (err) {

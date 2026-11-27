@@ -68,6 +68,48 @@ test("PUT válido persiste a configuração e responde 200", async t => {
   assert.equal(rows.dia_seg, "1");
   assert.equal(rows.dia_ter, "0");
   assert.equal(rows.dia_dom, "0");
+  assert.equal(json.config.christmasMode, false);
+});
+
+test("GET /api/config retorna christmasMode desativado por padrão e PUT persiste ativação", async t => {
+  const db = await fixture(t, { ledger: false, reserve: "SEM_RESERVA" });
+  const session = await app.auth.createSession(db, 1);
+
+  const initialRes = await app.config.onRequestGet({
+    env: { DB: db },
+    request: new Request("https://local.test/api/config")
+  });
+  assert.equal(initialRes.status, 200);
+  const initialJson = await initialRes.json();
+  assert.equal(initialJson.config.christmasMode, false);
+
+  const enableRes = await putConfig(db, session, { ...CONFIG_VALIDA, christmasMode: true });
+  assert.equal(enableRes.status, 200);
+  const enableJson = await enableRes.json();
+  assert.equal(enableJson.config.christmasMode, true);
+
+  const rowsOn = Object.fromEntries((await tabela(db)).map(row => [row.chave, row.valor]));
+  assert.equal(rowsOn.modo_natal, "1");
+
+  const disableRes = await putConfig(db, session, { ...CONFIG_VALIDA, christmasMode: false });
+  assert.equal(disableRes.status, 200);
+  const disableJson = await disableRes.json();
+  assert.equal(disableJson.config.christmasMode, false);
+
+  const rowsOff = Object.fromEntries((await tabela(db)).map(row => [row.chave, row.valor]));
+  assert.equal(rowsOff.modo_natal, "0");
+});
+
+test("PUT com christmasMode inválido retorna 400 sem gravar", async t => {
+  const db = await fixture(t, { ledger: false, reserve: "SEM_RESERVA" });
+  const session = await app.auth.createSession(db, 1);
+  const antes = await tabela(db);
+
+  const res = await putConfig(db, session, { ...CONFIG_VALIDA, christmasMode: "sim" });
+  assert.equal(res.status, 400);
+  const json = await res.json();
+  assert.equal(json.error, "Modo Natal inválido");
+  assert.deepEqual(await tabela(db), antes);
 });
 
 test("PUT inválido preserva o 400 e a mensagem original sem gravar", async t => {
